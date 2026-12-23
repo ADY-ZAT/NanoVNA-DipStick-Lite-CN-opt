@@ -1,5 +1,7 @@
 > **仓库说明**：本文来自源码包内的 `当前版本说明.md`。文中出现的 `doc/...`、`backups/...`、`固件输出/...` 等相对路径，分别指压缩包内 `source/` 下的文件或本地工作区；本 GitHub 仓库根目录提供完整包 zip、最终固件、全部截图与校验清单。
 
+**简体中文** · [English](VERSION-NOTES.en.md)
+
 # NanoVNA-H（F072 2.8"）DipStick Lite 中文优化版 — 当前版本说明（2026-12-20）
 
 本目录基于 **[BA7OGJ/NanoVNA-DipStick-cn](https://github.com/BA7OGJ/NanoVNA-DipStick-cn) main 的源码快照**修改，
