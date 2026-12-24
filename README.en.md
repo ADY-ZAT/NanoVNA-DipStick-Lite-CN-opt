@@ -1,40 +1,42 @@
-# NanoVNA-H (F072, 2.8") DipStick Lite 0.16 — Chinese Optimized Edition
+# NanoVNA-H (F072, 2.8") DipStick Lite 0.16 — Chinese Optimized Edition with Dark / Light themes
 
-**简体中文:** [README.md](README.md) · **English**
+[简体中文](README.md) · **English**
 
 > **Unofficial improvement** based on a source snapshot of **[BA7OGJ/NanoVNA-DipStick-cn](https://github.com/BA7OGJ/NanoVNA-DipStick-cn)** (`main`).
 > This repository is maintained by **ADY-ZAT**. We first tried to create a branch and upload directly to the BA7OGJ repository, but the current account has no push access there (GitHub: "File uploads require push access to this repository"). This is therefore an independent publication under ADY-ZAT, **not an official upstream release**. Copyright and the GPL-3.0-or-later license of upstream authors/contributors are unchanged.
 
 **WARNING: For 2.8-inch NanoVNA-H (STM32F072, 96 KB firmware area) ONLY. Do not flash NanoVNA-H4 (STM32F303) or any other model. Flashing has risk; back up the full 128 KB flash first.**
 
-![Overview of all 50 final simulator screenshots](00_screenshots_overview.png)
+![Overview of all 57 final simulator screenshots](00_screenshots_overview.png)
 
 ## Downloads
 
 | File | Size | SHA256 |
 |---|---:|---|
-| [Complete bundle (source + firmware + docs + 50 screenshots)](NanoVNA-H-DipStick-Lite-0.16-cn-opt-20261220.zip) | about 14.1 MB | see [SHA256SUMS.txt](SHA256SUMS.txt) |
-| [Optimized firmware BIN](NanoVNA-H_DipStick-Lite-0.16-cn-opt-89300.bin) | 89300 bytes | `73a027261c22b358b44d1926fa84f985beed03d94cc043ce5c320d2eb0e93617` |
-| [Optimized firmware HEX](NanoVNA-H_DipStick-Lite-0.16-cn-opt-89300.hex) | 251243 bytes | see [SHA256SUMS.txt](SHA256SUMS.txt) |
+| [Complete bundle (source + firmware + docs + 57 screenshots)](NanoVNA-H-DipStick-Lite-0.16-cn-theme-20261224.zip) | see checksum manifest | see [SHA256SUMS.txt](SHA256SUMS.txt) |
+| [Current theme-build firmware BIN](NanoVNA-H_DipStick-Lite-0.16-cn-theme-90060.bin) | 90060 bytes | `c41043f3744f66da0b6615355622f38d20a549861bbb474cb0d95e82ef1c9351` |
+| [Current theme-build firmware HEX](NanoVNA-H_DipStick-Lite-0.16-cn-theme-90060.hex) | 253387 bytes | `c5eede14bf694f77ba775a3ce750c1faec501b83ea8aee87a4c319f30c87250b` |
 | [Version history & troubleshooting notes](VERSION-NOTES.en.md) | — | all versions, problems and final improvements |
-| [Complete screenshot index](SCREENSHOTS.md) | — | 50 final simulator screenshots (all are also in the repository root) |
+| [Complete screenshot index](SCREENSHOTS.md) | — | 57 final V7 simulator screenshots (all are also in the repository root) |
 
-The complete bundle contains `source/` (clean final source tree), `firmware/` (optimized BIN/HEX), README files, version notes, screenshots, license and checksum manifest at its root.
+The complete bundle contains `source/` (clean V7 final source tree), `firmware/` (theme-build BIN/HEX), README files, version notes, 57 screenshots, license and checksum manifest at its root.
 
 USB DFU flashing (firmware area only; does **not** touch calibration/config from `0x08018000`):
 
 ```bash
-dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-0.16-cn-opt-89300.bin
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-0.16-cn-theme-90060.bin
 ```
 
 ## What the final version includes
 
 - Chinese UI, 16×16 Chinese glyphs, Smith chart (`SMITH=1`).
+- **Dark / Light theme switch (2026-12-24, V7):** Settings → 主题, rotate/press the jog to switch between `Dark` (original black/yellow) and `Light` (white/blue, based on the supplied DipDesk screenshot / H4 DAY palette). The choice is saved immediately in a free bit of `config._reserved[1]` and survives reboot. Dark colours are unchanged pixel-for-pixel.
+- The two Chinese characters "主" and "题" were added to the 16×16 bitmap font (`DTL_CJK_COUNT` 58→60; both glyphs cost 68 bytes of flash in total). **The Noto vector font was used only locally to rasterize these bitmaps and is not included in the firmware or source package.**
 - Enlarged SWR chart header: 20 px frequency + 20 px `SWR` label + 50 px smooth SWR digits.
-- Large SWR digits on Antenna Check / Tune Mode now use `dt_font_huge` smooth vector-style glyphs; the whole field is cleared when falling back to `HIGH`.
+- Large SWR digits on Antenna Check / Tune Mode use the `dt_font_huge` smooth RLE glyphs; the whole field is cleared when falling back to `HIGH`.
 - Hardware IWDG watchdog for F072: write `0xCCCC` first to start the IWDG/force LSI on, then unlock/configure; `/256`, RLR=1249, nominal timeout ~8 s. Fed in the main loop and at every sweep point. **Verified on real hardware: after a freeze the unit auto-resets in about 8–11 s and keeps its calibration/config.**
 - Real-time `dtlog` and fine-grained trace markers with `DT_DEBUG=1`: `dtlog on` streams over the current console (USB or CH340 UART); markers include `T1 sw±`, `SW<n> w0/a0/w1/a1`, `T1 ui±`, `T1 draw±`, `UI an±`, `R± v<n>`.
-- **Final performance tuning:** incremental `l_curve()` redraw (only changed columns, their neighbour columns and the old/new marker columns are repainted); static labels are drawn only on a full redraw; live refresh limit changed from 120 ms to 160 ms (~8.3→6.25 fps). Key/touch-triggered redraw is still immediate.
+- **Performance tuning:** incremental `l_curve()` redraw (only changed columns, their neighbour columns and the old/new marker columns); static labels are drawn only on a full redraw; live refresh limit 120 ms → 160 ms (~8.3→6.25 fps). Key/touch-triggered redraw is still immediate.
 
 ## Version history and problems we hit
 
@@ -42,14 +44,15 @@ dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-0.16-c
 |---|---|---:|---|
 | V1 | `1_恢复用_无看门狗_88484.bin` | 88484 | Chinese UI / header / font changes only, no watchdog. Boots; kept as a recovery image. |
 | V2 | first watchdog attempt (quarantined, **DO NOT FLASH**) | 88584 | Waited for `IWDG->SR` before writing `0xCCCC` to start the LSI; LSI was never enabled and boot hung in `dt_iwdg_start()`. Not included in the release. |
-| V3 | `2_看门狗修正版_88596.bin` | 88596 | Fixed order: `0xCCCC` → unlock `0x5555` → PR/RLR → bounded wait for SR → `0xAAAA`. On a real reproducable freeze it auto-reset in 8–11 s and kept calibration. Root cause remained unknown. |
+| V3 | `2_看门狗修正版_88596.bin` | 88596 | Fixed order: `0xCCCC` → unlock `0x5555` → PR/RLR → bounded wait for SR → `0xAAAA`. On a real reproducible freeze it auto-reset in 8–11 s and kept calibration. Root cause remained unknown. |
 | V4 | `3_调试版_92848.bin` | 92848 | `DT_DEBUG=1` + `dtlog`; 5458 bytes flash free, only 328 bytes RAM free — diagnostic use only. |
 | V5 | `4_实时追踪调试版_93304.bin` | 93304 | Added per-stage short markers; PC captures the serial stream, so already-received logs survive a watchdog reset. Final stuck-stage marker not captured yet. |
-| **V6 final** | **`5_优化版_89300.bin`** | **89300** | Simulator profiling located the redraw hot spots. Incremental curve + static-label cache + 160 ms limit. 50/50 screenshot fingerprints identical, all live-vs-full pixel assertions pass. Successfully flashed over USB DFU. **Recommended daily-use build.** |
+| V6 | `5_优化版_89300.bin` | 89300 | Simulator profiling located the redraw hot spots. Incremental curve + static-label cache + 160 ms limit. 50/50 screenshot fingerprints identical, all live-vs-full pixel assertions pass. |
+| **V7 current** | **`7_主题版_点阵补全_90060.bin`** | **90060** | Adds the Dark / Light theme switch and persistence. The first theme build (89992) forgot to regenerate the font table, so the label "主题" was blank and that build is obsolete. The final build adds the two 16×16 glyphs “主” and “题” (58→60 glyphs, +68 bytes flash) and is 90060 bytes. 57/57 simulator fingerprints pass; flashed successfully via USB DFU. **Recommended build.** |
 
-> Note: V1–V5 are local recovery/debug archives and are not uploaded here; this repository ships only the final V6 build.
+> Note: V1–V6 are local development/recovery/debug records and are not included in this V7 package. Only the final V7 is released here. The earlier 89992 theme build with missing glyphs is obsolete and should not be used.
 
-Full notes (CH340/UART wiring and 38400 8N1 shell, 115200-even UART bootloader, IWDG init-order trap, 2 KB pages and 64-byte UART chunks, P1 hardware BOOT0 giving "Unknown USB Device" code 43, `uint8_t` y-overflow 255→10/12, neighbouring columns in incremental curves, first-frame `SWR` label regression, calibration-area protection, etc.) are in **[VERSION-NOTES.en.md](VERSION-NOTES.en.md)**.
+Full notes (CH340/UART wiring and 38400 8N1 shell, 115200-even UART bootloader, IWDG init-order trap, 2 KB pages and 64-byte UART chunks, P1 hardware BOOT0 giving "Unknown USB Device" code 43, `uint8_t` y-overflow 255→10/12, neighbouring columns in incremental curves, first-frame `SWR` label regression, calibration-area protection, missing theme glyph fix, etc.) are in **[VERSION-NOTES.en.md](VERSION-NOTES.en.md)**.
 
 ## Simulator analysis and final measurements
 
@@ -60,36 +63,34 @@ Host x86 timings are only for relative comparison; call and pixel counts are the
 | Antenna Check: `l_fill` / pixels / `l_text` | 419 / 28619 / 12 | **14 / 10629 / 8** (steady curve); about **327** fills when the curve keeps changing |
 | SWR Chart: `l_fill` / pixels | 609 / 45813 | **2 / 8740** (steady curve); about **510** fills when the curve keeps changing |
 | Tune Mode: `l_text` | 12 | **5** |
-| normal menu loop (no redraw) | ~0.0003 ms | ~0.0003 ms (UI did not redraw anyway) |
 
 - Before optimization `l_curve` caused 405/419 (96.7%) of Antenna Check `l_fill` calls and 607/609 (99.7%) on the SWR Chart.
-- Smith Chart was already incremental: about 6 fills / 2444 pixels per live frame, roughly one sixth of the SWR Chart cost. The final version applies the same idea to Check/Chart curves.
-- Final size: **Flash 89298 / 98304 (9006 free)**; **RAM 15152 / 16384 (1232 free)**; symbol contract 0 problems; `l_curve` stack 192 bytes (was 88).
+- Final resources (V7 theme build): **Flash 90058 / 98304 (8246 free)**; **RAM 15168 / 16384 (1216 free)**; symbol contract 0 problems; `l_curve` stack 192 bytes (was 88).
+- Simulator regression: **57/57 screenshot fingerprints identical, ALL PASSED** (50 Dark screenshots + 7 theme/Light regression screenshots, including live-vs-full pixel checks). The theme adds no font data beyond the two bitmap glyphs above.
 
 ## Rebuild and regression
 
 ```bash
-# Normal build: Chinese Smith + watchdog + final optimizations
-make TARGET=F072 SMITH=1 -j8                # build/H.bin -> 89300 bytes
+# Normal build: Chinese Smith + watchdog + Dark/Light themes + performance tuning
+make TARGET=F072 SMITH=1 -j8                # build/H.bin -> 90060 bytes
 
-# Basic debug build / fine-grained tracing build
+# Basic debug build (DT_DEBUG=1)
 make TARGET=F072 SMITH=1 DT_DEBUG=1 BUILDDIR=build_dbg -j8
-make TARGET=F072 SMITH=1 DT_DEBUG=1 BUILDDIR=build_trace -j8
 
 # Simulator (host GCC)
 cd tools/sim
 gcc -O1 -w -o dtl_sim dtl_sim.c -lm
-mkdir -p out_lite && ./dtl_sim --check lite_golden.txt   # must print ALL PASSED
+mkdir -p out_lite && ./dtl_sim --check lite_golden.txt   # must print 57 screenshots, ALL PASSED
 ```
 
 This machine used xPack GNU Arm Embedded GCC 13.2.1. Keep the ARM GCC path free of non-ASCII characters; Windows builds used BusyBox `sh` + native make.
 
-## Complete screenshots (all 50, final optimized build)
+## Complete screenshots (V7, all 57)
 
-These are **simulator-rendered screenshots from the final optimized firmware on 2026-12-20**, not photos of hardware. `--check lite_golden.txt` reported 50/50 identical and ALL PASSED. Full-size files are linked in [SCREENSHOTS.md](SCREENSHOTS.md); they are also in the repository root and in the complete bundle.
+These are **simulator-rendered screenshots of the final V7 firmware on 2026-12-24**, not photos of hardware. `--check lite_golden.txt` reported 57/57 identical and ALL PASSED. The first 50 show every screen in the Dark theme; the last 7 cover the theme setting and Light theme. Full-size files are linked in [SCREENSHOTS.md](SCREENSHOTS.md); they are also in the repository root and in the complete bundle.
 
 <details>
-<summary><b>Click to expand all 50 screenshots (with captions)</b></summary>
+<summary><b>Click to expand all 57 screenshots (with captions)</b></summary>
 
 <table><tr>
 <td align="center"><strong>01 · Main menu</strong><br><a href="screenshots_01_menu.png"><img src="screenshots_01_menu.png" width="190" alt="01_menu – Main menu"></a></td>
@@ -166,6 +167,17 @@ These are **simulator-rendered screenshots from the final optimized firmware on 
 <table><tr>
 <td align="center"><strong>49 · ADS-B 1090 check</strong><br><a href="screenshots_49_adsb_check_1090.png"><img src="screenshots_49_adsb_check_1090.png" width="190" alt="49_adsb_check_1090 – ADS-B 1090 check"></a></td>
 <td align="center"><strong>50 · 2 ft cable</strong><br><a href="screenshots_50_cable_2ft.png"><img src="screenshots_50_cable_2ft.png" width="190" alt="50_cable_2ft – 2 ft cable"></a></td>
+<td align="center"><strong>51 · Theme setting: Dark</strong><br><a href="screenshots_51_theme_dark_settings.png"><img src="screenshots_51_theme_dark_settings.png" width="190" alt="51_theme_dark_settings – Theme setting: Dark"></a></td>
+<td align="center"><strong>52 · Theme setting: Light</strong><br><a href="screenshots_52_theme_light_settings.png"><img src="screenshots_52_theme_light_settings.png" width="190" alt="52_theme_light_settings – Theme setting: Light"></a></td>
+</tr></table>
+<table><tr>
+<td align="center"><strong>53 · Light theme: Main menu</strong><br><a href="screenshots_53_theme_light_menu.png"><img src="screenshots_53_theme_light_menu.png" width="190" alt="53_theme_light_menu – Light theme: Main menu"></a></td>
+<td align="center"><strong>54 · Light theme: Antenna Check 20 m</strong><br><a href="screenshots_54_theme_light_check_20m.png"><img src="screenshots_54_theme_light_check_20m.png" width="190" alt="54_theme_light_check_20m – Light theme: Antenna Check 20 m"></a></td>
+<td align="center"><strong>55 · Light theme: SWR chart</strong><br><a href="screenshots_55_theme_light_chart.png"><img src="screenshots_55_theme_light_chart.png" width="190" alt="55_theme_light_chart – Light theme: SWR chart"></a></td>
+<td align="center"><strong>56 · Light theme: Tune mode</strong><br><a href="screenshots_56_theme_light_tune.png"><img src="screenshots_56_theme_light_tune.png" width="190" alt="56_theme_light_tune – Light theme: Tune mode"></a></td>
+</tr></table>
+<table><tr>
+<td align="center"><strong>57 · Light theme: Tune HIGH</strong><br><a href="screenshots_57_theme_light_tune_high.png"><img src="screenshots_57_theme_light_tune_high.png" width="190" alt="57_theme_light_tune_high – Light theme: Tune HIGH"></a></td>
 </tr></table>
 
 </details>
@@ -174,7 +186,7 @@ These are **simulator-rendered screenshots from the final optimized firmware on 
 
 - Upstream: **[BA7OGJ/NanoVNA-DipStick-cn](https://github.com/BA7OGJ/NanoVNA-DipStick-cn)**, the Chinese fork this work is based on.
 - Further upstream: **[HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick)**, NanoVNA-D and the original NanoVNA.
-- Firmware license: **GPL-3.0-or-later** — see `LICENSE` and source file headers.
+- Firmware license: **GPL-3.0-or-later** — see `LICENSE` and source file headers. Chinese glyph source: Noto Sans CJK SC (SIL OFL 1.1), used only to generate the 16×16 bitmaps; no vector font file is distributed with the firmware.
 - The original unit's 128 KB flash backup is **not** published here (it contains personal calibration/config); it stays local.
 - Screenshots are from `tools/sim/dtl_sim.c`, and all match `lite_golden.txt`.
 
