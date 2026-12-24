@@ -1,4 +1,4 @@
-# NanoVNA-H（F072 2.8"）DipStick Lite 0.16 中文优化版
+# NanoVNA-H（F072 2.8"）DipStick Lite 0.16 中文优化版 — Dark / Light 主题
 
 **简体中文** | [English](README.en.md)
 
@@ -7,49 +7,52 @@
 
 **⚠️ 硬件警告：仅适用于 2.8 英寸 NanoVNA-H（STM32F072，96 KB 固件区）。不要刷到 NanoVNA-H4（STM32F303）或其他机型。刷机有风险，请先备份 128 KB Flash。**
 
-![最终版 50 张模拟器截图总览](00_screenshots_overview.png)
+![最终版 57 张模拟器截图总览](00_screenshots_overview.png)
 
 ## 下载
 
 | 文件 | 大小 | SHA256 |
 |---|---:|---|
-| [完整包 zip（源码 + 固件 + 文档 + 50 张截图）](NanoVNA-H-DipStick-Lite-0.16-cn-opt-20261220.zip) | 约 14.1 MB | 见 [SHA256SUMS.txt](SHA256SUMS.txt) |
-| [当前优化版固件 BIN](NanoVNA-H_DipStick-Lite-0.16-cn-opt-89300.bin) | 89300 字节 | `73a027261c22b358b44d1926fa84f985beed03d94cc043ce5c320d2eb0e93617` |
-| [当前优化版固件 HEX](NanoVNA-H_DipStick-Lite-0.16-cn-opt-89300.hex) | 251243 字节 | 见 [SHA256SUMS.txt](SHA256SUMS.txt) |
+| [完整包 zip（源码 + 固件 + 文档 + 57 张截图）](NanoVNA-H-DipStick-Lite-0.16-cn-theme-20261224.zip) | 见校验清单 | 见 [SHA256SUMS.txt](SHA256SUMS.txt) |
+| [当前主题版固件 BIN](NanoVNA-H_DipStick-Lite-0.16-cn-theme-90060.bin) | 90060 字节 | `c41043f3744f66da0b6615355622f38d20a549861bbb474cb0d95e82ef1c9351` |
+| [当前主题版固件 HEX](NanoVNA-H_DipStick-Lite-0.16-cn-theme-90060.hex) | 253387 字节 | `c5eede14bf694f77ba775a3ce750c1faec501b83ea8aee87a4c319f30c87250b` |
 | [版本说明 / 踩坑记录](VERSION-NOTES.md) | — | 全部版本、遇到的问题与最终完善 |
-| [完整截图索引](SCREENSHOTS.md) | — | 50 张最终版模拟器截图（也全部位于本仓库根目录） |
+| [完整截图索引](SCREENSHOTS.md) | — | 57 张 V7 模拟器截图（也全部位于本仓库根目录） |
 
-完整包 zip 内：`source/` 是最终版干净源码；`firmware/` 是优化版 BIN/HEX；根目录为 README、版本说明、截图、许可证与校验清单。
+完整包 zip 内：`source/` 是 V7 最终干净源码；`firmware/` 是主题版 BIN/HEX；根目录为 README、版本说明、57 张截图、许可证与校验清单。
 
 DFU 烧录（只写固件区，不覆盖 `0x08018000` 起的校准/配置区）：
 
 ```bash
-dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-0.16-cn-opt-89300.bin
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-0.16-cn-theme-90060.bin
 ```
 
 ## 最终版包含什么
 
 - 中文界面、16×16 中文字库、Smith 圆图（`SMITH=1`）。
+- **Dark / Light 主题切换（2026-12-24，V7）**：设置 → 主题，按旋钮在 `Dark`（暗黑，原黑黄配色）与 `Light`（浅色，白底蓝，取自 DipDesk 截图 / H4 DAY 配色）间即时切换并保存，重启保持。主题保存在 `config._reserved[1]` 的空闲位，配置结构不变。Dark 的颜色数值逐像素不变。
+- 菜单“主题”两个汉字已加入 16×16 点阵（`DTL_CJK_COUNT` 58→60，只增加 2 个字模共 68 字节 Flash）。**生成用的 Noto 矢量字体只在生成阶段本机使用，不进固件/源码包**；固件仍只用点阵字库。
 - 驻波比图顶栏放大：20px 频率 + 20px `SWR` 标签 + 50px 平滑 SWR 大数字。
 - 天线检查、调谐模式的 SWR 大数字改为 `dt_font_huge` 平滑矢量字体；`HIGH` 回退时清干净旧数字。
 - F072 硬件 IWDG 看门狗：先写 `0xCCCC` 启动 IWDG/强制 LSI，再解锁配置；`/256`、RLR=1249，标称约 8 秒；主循环和每个扫描点喂狗。**实机验证：死机后约 8–11 秒自动复位重启，校准/配置保留。**
 - `DT_DEBUG=1` 实时日志与细粒度追踪标记：`dtlog on` 经当前 console（USB 或 CH340 串口）实时输出；包括 `T1 sw±`、`SW<n> w0/a0/w1/a1`、`T1 ui±`、`T1 draw±`、`UI an±`、`R± v<n>`。
-- **最终性能优化**：`l_curve()` 增量刷新（只重画变化列、相邻列及旧/新标尺列）；静态标签只在整屏刷新时绘制；实时刷新限频 120 ms → 160 ms（约 8.3→6.25 帧/秒）。按键/触摸触发的重绘不变慢。
+- **性能优化**：`l_curve()` 增量刷新（只重画变化列、相邻列及旧/新标尺列）；静态标签只在整屏刷新时绘制；实时刷新限频 120 ms → 160 ms（约 8.3→6.25 帧/秒）。按键/触摸触发的重绘不变慢。
 
 ## 版本演进与踩过的坑
 
 | 版本 | 文件 | 大小 | 经过与结果 |
-|---|---|---:|---|
-| V1 | `1_恢复用_无看门狗_88484.bin` | 88484 | 仅中国界面/顶栏/字体修改，无看门狗；可正常开机，留作恢复用。 |
+|---|---|---|---:|
+| V1 | `1_恢复用_无看门狗_88484.bin` | 88484 | 仅中文界面/顶栏/字体修改，无看门狗；可正常开机，留作恢复用。 |
 | V2 | 首版看门狗（隔离，**禁止烧录**） | 88584 | 先等 `IWDG->SR` 清零再写 `0xCCCC` 启动 LSI，LSI 未开导致卡在 `dt_iwdg_start()`，不能开机。已隔离，不在发布包里。 |
 | V3 | `2_看门狗修正版_88596.bin` | 88596 | 改为先 `0xCCCC` → `0x5555` 解锁 → PR/RLR → 有界等 SR → `0xAAAA`。实机复现死机后 8–11 秒自动重启，校准保留；死机根因仍未定位。 |
 | V4 | `3_调试版_92848.bin` | 92848 | `DT_DEBUG=1` + `dtlog`；Flash 余 5458，RAM 余仅 328 字节，只适合诊断。 |
 | V5 | `4_实时追踪调试版_93304.bin` | 93304 | 在 V4 上增加每阶段短标记；PC 串口实时接收保存，设备看门狗复位后 PC 已收到的日志不丢；仍未捕获到最终卡点标记。 |
-| **V6 最终** | **`5_优化版_89300.bin`** | **89300** | 模拟器剖析定位重绘热点；增量曲线 + 静态标签 + 160 ms 刷新；50/50 截图指纹一致，全部 live/整屏一致性断言通过；已通过 USB DFU 写入成功。**当前推荐日常使用。** |
+| V6 | `5_优化版_89300.bin` | 89300 | 模拟器剖析定位重绘热点；增量曲线 + 静态标签 + 160 ms 刷新；50/50 截图指纹一致，全部 live/整屏一致性断言通过。 |
+| **V7 当前** | **`7_主题版_点阵补全_90060.bin`** | **90060** | 新增 Dark / Light 主题切换并保存；主题初版 89992 因没有重新生成字库，“主题”两字为空白（已作废）；本地用 Noto 仅栅格化补“主”“题”两个 16×16 点阵（58→60 字，+68 字节）得最终 90060 字节版。57/57 模拟器指纹通过，已通过 USB DFU 烧录。**当前推荐。** |
 
-> 说明：V1–V5 是本地恢复/调试归档，未放进本仓库；本仓库只发布最终 V6 优化版。
+> 说明：V1–V6 是历史开发/恢复/调试记录，未放进本 V7 发布包；本包只发布最终 V7。首版缺字主题固件（89992 字节）已作废，不应使用。
 
-更多细节（包括串口/DFU 接线、看门狗初始化顺序的坑、UART 分块与 2 KB 页大小、P1 硬件 BOOT0 导致 USB 描述符失败、`uint8_t` y 坐标溢出 255→10/12、增量曲线影响相邻列、驻波比图 `SWR` 标签首帧问题、校准区保护等）见 **[VERSION-NOTES.md](VERSION-NOTES.md)**。
+更多细节（串口/DFU 接线、看门狗初始化顺序的坑、UART 分块与 2 KB 页大小、P1 硬件 BOOT0 导致 USB 描述符失败、`uint8_t` y 坐标溢出 255→10/12、增量曲线影响相邻列、驻波比图 `SWR` 标签首帧问题、校准区保护、主题点阵漏字修复等）见 **[VERSION-NOTES.md](VERSION-NOTES.md)**。
 
 ## 模拟器剖析与最终数据
 
@@ -60,36 +63,34 @@ dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-0.16-c
 | 天线检查：`l_fill` / 像素 / `l_text` | 419 / 28619 / 12 | **14 / 10629 / 8**（曲线稳定）；曲线持续变化最坏约 **327** 次 fill |
 | 驻波比图：`l_fill` / 像素 | 609 / 45813 | **2 / 8740**（曲线稳定）；曲线持续变化最坏约 **510** 次 fill |
 | 调谐模式：`l_text` | 12 | **5** |
-| 菜单普通 loop（无重绘时） | ~0.0003 ms | ~0.0003 ms（UI 本来不重绘） |
 
 - 优化前 `l_curve` 占检查模式 405/419（96.7%）、驻波比图 607/609（99.7%）的 `l_fill` 调用。
-- Smith 圆图原本就是增量重绘：每帧约 6 次 fill、2444 像素，约为驻波比图的 1/6 耗时；最终版把同一思路扩展到检查/驻波比曲线。
-- 最终资源：**Flash 89298 / 98304（余 9006）**；**RAM 15152 / 16384（余 1232）**；符号约定 0 问题；`l_curve` 栈 192 字节（原 88）。
+- 最终资源（V7 主题版）：**Flash 90058 / 98304（余 8246）**；**RAM 15168 / 16384（余 1216）**；符号约定 0 问题；`l_curve` 栈 192 字节（原 88）。
+- 模拟器回归：**57/57 张截图指纹一致，ALL PASSED**（50 张 Dark + 7 张主题/Light 回归；含 live 与整屏逐像素比较）。主题切换不增加字库之外的字体数据。
 
 ## 重新编译与回归
 
 ```bash
-# 正常版：中文 Smith + 看门狗 + 最终优化
-make TARGET=F072 SMITH=1 -j8                # build/H.bin → 89300 字节
+# 正常版：中文 Smith + 看门狗 + Dark/Light 主题 + 性能优化
+make TARGET=F072 SMITH=1 -j8                # build/H.bin → 90060 字节
 
-# 基础调试版 / 细粒度追踪版
+# 基础调试版（DT_DEBUG=1）
 make TARGET=F072 SMITH=1 DT_DEBUG=1 BUILDDIR=build_dbg -j8
-make TARGET=F072 SMITH=1 DT_DEBUG=1 BUILDDIR=build_trace -j8
 
 # 模拟器（主机 GCC）
 cd tools/sim
 gcc -O1 -w -o dtl_sim dtl_sim.c -lm
-mkdir -p out_lite && ./dtl_sim --check lite_golden.txt   # 应显示 ALL PASSED
+mkdir -p out_lite && ./dtl_sim --check lite_golden.txt   # 应显示 57 screenshots, ALL PASSED
 ```
 
 本机使用 xPack GNU Arm Embedded GCC 13.2.1。注意 ARM GCC 路径不要含中文；Windows 上曾使用 BusyBox `sh` + 原生 make 构建。
 
-## 完整截图（最终优化版，共 50 张）
+## 完整截图（V7，共 57 张）
 
-以下均为 **2026-12-20 最终优化版固件在模拟器中的渲染截图（不是实机屏摄）**，`--check lite_golden.txt` 为 50/50 指纹一致、ALL PASSED。也可按文件单独查看 [SCREENSHOTS.md](SCREENSHOTS.md) 或下载完整包。
+以下均为 **2026-12-24 V7 最终版固件在模拟器中的渲染截图（不是实机屏摄）**，`--check lite_golden.txt` 为 57/57 指纹一致、ALL PASSED。也可按文件单独查看 [SCREENSHOTS.md](SCREENSHOTS.md) 或下载完整包。前 50 张以 Dark 主题展示全部界面；后 7 张是主题设置与 Light 主题回归。
 
 <details>
-<summary><b>点击展开全部 50 张截图及中文说明</b></summary>
+<summary><b>点击展开全部 57 张截图及中文说明</b></summary>
 
 <table><tr>
 <td align="center"><strong>01 · 主菜单</strong><br><a href="screenshots_01_menu.png"><img src="screenshots_01_menu.png" width="190" alt="01_menu – 主菜单"></a></td>
@@ -166,6 +167,17 @@ mkdir -p out_lite && ./dtl_sim --check lite_golden.txt   # 应显示 ALL PASSED
 <table><tr>
 <td align="center"><strong>49 · ADS-B 1090 检查</strong><br><a href="screenshots_49_adsb_check_1090.png"><img src="screenshots_49_adsb_check_1090.png" width="190" alt="49_adsb_check_1090 – ADS-B 1090 检查"></a></td>
 <td align="center"><strong>50 · 2ft 线缆</strong><br><a href="screenshots_50_cable_2ft.png"><img src="screenshots_50_cable_2ft.png" width="190" alt="50_cable_2ft – 2ft 线缆"></a></td>
+<td align="center"><strong>51 · 主题设置：Dark（暗黑）</strong><br><a href="screenshots_51_theme_dark_settings.png"><img src="screenshots_51_theme_dark_settings.png" width="190" alt="51_theme_dark_settings – 主题设置：Dark（暗黑）"></a></td>
+<td align="center"><strong>52 · 主题设置：Light（浅色）</strong><br><a href="screenshots_52_theme_light_settings.png"><img src="screenshots_52_theme_light_settings.png" width="190" alt="52_theme_light_settings – 主题设置：Light（浅色）"></a></td>
+</tr></table>
+<table><tr>
+<td align="center"><strong>53 · Light 主题：主菜单</strong><br><a href="screenshots_53_theme_light_menu.png"><img src="screenshots_53_theme_light_menu.png" width="190" alt="53_theme_light_menu – Light 主题：主菜单"></a></td>
+<td align="center"><strong>54 · Light 主题：天线检查 20m</strong><br><a href="screenshots_54_theme_light_check_20m.png"><img src="screenshots_54_theme_light_check_20m.png" width="190" alt="54_theme_light_check_20m – Light 主题：天线检查 20m"></a></td>
+<td align="center"><strong>55 · Light 主题：驻波比图</strong><br><a href="screenshots_55_theme_light_chart.png"><img src="screenshots_55_theme_light_chart.png" width="190" alt="55_theme_light_chart – Light 主题：驻波比图"></a></td>
+<td align="center"><strong>56 · Light 主题：调谐模式</strong><br><a href="screenshots_56_theme_light_tune.png"><img src="screenshots_56_theme_light_tune.png" width="190" alt="56_theme_light_tune – Light 主题：调谐模式"></a></td>
+</tr></table>
+<table><tr>
+<td align="center"><strong>57 · Light 主题：调谐 HIGH</strong><br><a href="screenshots_57_theme_light_tune_high.png"><img src="screenshots_57_theme_light_tune_high.png" width="190" alt="57_theme_light_tune_high – Light 主题：调谐 HIGH"></a></td>
 </tr></table>
 
 </details>
@@ -174,9 +186,9 @@ mkdir -p out_lite && ./dtl_sim --check lite_golden.txt   # 应显示 ALL PASSED
 
 - 上游：**[BA7OGJ/NanoVNA-DipStick-cn](https://github.com/BA7OGJ/NanoVNA-DipStick-cn)**（本项目所基于的中文分支）。
 - 更上游：**[HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick)**，以及 NanoVNA-D / 原始 NanoVNA。
-- 固件许可证：**GPL-3.0-or-later**，见完整包与源码中的 `LICENSE`、文件头。
+- 固件许可证：**GPL-3.0-or-later**，见完整包与源码中的 `LICENSE`、文件头。中文字形来源 Noto Sans CJK SC（SIL OFL 1.1），仅作为生成 16×16 点阵的参考，未随固件分发字体文件。
 - 本仓库未上传原机 128 KB Flash 备份（包含个人校准/配置数据，仅本地保留）。
-- 最终版截图来自 `tools/sim/dtl_sim.c` 的模拟器，不是实机屏摄；截图与 `lite_golden.txt` 全部一致。
+- 截图来自 `tools/sim/dtl_sim.c` 的模拟器，不是实机屏摄；截图与 `lite_golden.txt` 全部一致。
 
 ## 仍未解决
 

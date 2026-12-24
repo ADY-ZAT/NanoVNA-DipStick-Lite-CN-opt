@@ -1,6 +1,6 @@
-# 最终版完整截图（50 张） / Final screenshots (50)
+# 最终版完整截图（57 张） / Final screenshots (57)
 
-最终优化版模拟器截图，2026-12-20；`--check lite_golden.txt` 为 50 张全部一致、ALL PASSED。不是实机屏摄。 / Final optimized simulator screenshots (not hardware photos), all 50 golden fingerprints pass.
+V7 主题版模拟器截图，2026-12-24；`--check lite_golden.txt` 为 57 张全部一致、ALL PASSED。不是实机屏摄。 / V7 theme build simulator screenshots, 2026-12-24; all 57 golden fingerprints pass; not hardware photos.
 
 ![总览 / Overview](00_screenshots_overview.png)
 
@@ -168,7 +168,28 @@
 |---|---|---|
 | 49 | [`49_adsb_check_1090`](screenshots_49_adsb_check_1090.png) | ADS-B 1090 检查 / ADS-B 1090 check |
 | 50 | [`50_cable_2ft`](screenshots_50_cable_2ft.png) | 2ft 线缆 / 2 ft cable |
+| 51 | [`51_theme_dark_settings`](screenshots_51_theme_dark_settings.png) | 主题设置：Dark（暗黑） / Theme setting: Dark |
 
-| ADS-B 1090 检查 / ADS-B 1090 check | 2ft 线缆 / 2 ft cable |
-| --- | --- |
-| ![49_adsb_check_1090](screenshots_49_adsb_check_1090.png) | ![50_cable_2ft](screenshots_50_cable_2ft.png) |
+| ADS-B 1090 检查 / ADS-B 1090 check | 2ft 线缆 / 2 ft cable | 主题设置：Dark（暗黑） / Theme setting: Dark |
+| --- | --- | --- |
+| ![49_adsb_check_1090](screenshots_49_adsb_check_1090.png) | ![50_cable_2ft](screenshots_50_cable_2ft.png) | ![51_theme_dark_settings](screenshots_51_theme_dark_settings.png) |
+
+| # | 文件 / File | 内容 / Description |
+|---|---|---|
+| 52 | [`52_theme_light_settings`](screenshots_52_theme_light_settings.png) | 主题设置：Light（浅色） / Theme setting: Light |
+| 53 | [`53_theme_light_menu`](screenshots_53_theme_light_menu.png) | Light 主题：主菜单 / Light theme: Main menu |
+| 54 | [`54_theme_light_check_20m`](screenshots_54_theme_light_check_20m.png) | Light 主题：天线检查 20m / Light theme: Antenna Check 20 m |
+
+| 主题设置：Light（浅色） / Theme setting: Light | Light 主题：主菜单 / Light theme: Main menu | Light 主题：天线检查 20m / Light theme: Antenna Check 20 m |
+| --- | --- | --- |
+| ![52_theme_light_settings](screenshots_52_theme_light_settings.png) | ![53_theme_light_menu](screenshots_53_theme_light_menu.png) | ![54_theme_light_check_20m](screenshots_54_theme_light_check_20m.png) |
+
+| # | 文件 / File | 内容 / Description |
+|---|---|---|
+| 55 | [`55_theme_light_chart`](screenshots_55_theme_light_chart.png) | Light 主题：驻波比图 / Light theme: SWR chart |
+| 56 | [`56_theme_light_tune`](screenshots_56_theme_light_tune.png) | Light 主题：调谐模式 / Light theme: Tune mode |
+| 57 | [`57_theme_light_tune_high`](screenshots_57_theme_light_tune_high.png) | Light 主题：调谐 HIGH / Light theme: Tune HIGH |
+
+| Light 主题：驻波比图 / Light theme: SWR chart | Light 主题：调谐模式 / Light theme: Tune mode | Light 主题：调谐 HIGH / Light theme: Tune HIGH |
+| --- | --- | --- |
+| ![55_theme_light_chart](screenshots_55_theme_light_chart.png) | ![56_theme_light_tune](screenshots_56_theme_light_tune.png) | ![57_theme_light_tune_high](screenshots_57_theme_light_tune_high.png) |

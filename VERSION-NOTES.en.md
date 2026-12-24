@@ -6,7 +6,7 @@ This source tree is based on a `main` snapshot of **[BA7OGJ/NanoVNA-DipStick-cn]
 **It is only for the 2.8-inch NanoVNA-H (STM32F072). Do not flash it on the NanoVNA-H4 (STM32F303) or any other model.**
 Upstream and this derived source remain under GPL-3.0-or-later.
 
-Updated: 2026-12-20. Current recommended build: `5_优化版_89300.bin`.
+Updated: 2026-12-24. Current recommended build: `7_主题版_点阵补全_90060.bin`.
 
 > Paths such as `doc/...`, `backups/...` and `固件输出/...` refer to files inside the `source/` directory of the release bundle or to the author's local workspace. This repository root provides the complete bundle zip, final firmware, all screenshots and checksum manifest.
 
@@ -22,6 +22,8 @@ Updated: 2026-12-20. Current recommended build: `5_优化版_89300.bin`.
    - Static labels on Antenna Check and Tune Mode are drawn only on a full redraw; live frames update only dynamic values.
    - Live refresh limit `L_LIVE_MS` **120 → 160 ms** (about 8.3→6.25 fps, 25% less load); key/touch-triggered redraw is unchanged.
    - `l_curve` stack usage after optimization: 192 bytes (was 88); total RAM 15016 → 15152, still 1232 bytes free.
+7. **Dark / Light theme switch (2026-12-24, V7)**: Settings now has a Theme row. The jog cycles `Dark` (original black/yellow colours) and `Light` (white/blue from the supplied DipDesk screenshot / H4 DAY palette); the choice is saved immediately in the free `L_FLAG_THEME_LIGHT (0x08)` bit of `config._reserved[1]` and persists across boots. Dark colours are unchanged pixel-for-pixel. Static palette macros became runtime colour variables, with a separate on-bad text colour so low-battery text stays readable in Light mode.
+8. **The menu text “主题” needed two new bitmap glyphs**: the first V7 build (89992 bytes) showed `Dark`/`Light` but a blank label because `dtl_cjk` still had only 58 characters. `tools/cjkfont.py` was rerun with the matching Noto Sans CJK SC Regular TTC **only as a local rasterisation source**; `DTL_CJK_COUNT` became 60 by adding 主 U+4E3B and 题 U+9898. The old 58 glyphs stayed byte-identical. Two glyphs cost 68 bytes of flash (two code points + two × 32-byte bitmaps); the TTC was deleted and is not in the firmware/source package. Final build: 90060 bytes; the 89992 build is marked obsolete.
 
 See [doc/README-zh-CN.md](https://github.com/ADY-ZAT/NanoVNA-DipStick-Lite-CN-opt/blob/main/README.md) and the files in `source/` of the complete bundle for more detail.
 
@@ -35,9 +37,10 @@ See [doc/README-zh-CN.md](https://github.com/ADY-ZAT/NanoVNA-DipStick-Lite-CN-op
 | V3 fixed watchdog | `2_看门狗修正版_88596.bin` (88596) | Order changed to `0xCCCC` first to force LSI, then unlock/configure, bounded wait. On a real reproduced freeze the unit reset after about 8–11 s and kept calibration. **The watchdog protection is verified; the freeze root cause was not found.** |
 | V4 basic debug | `3_调试版_92848.bin` (92848) | `SMITH=1 DT_DEBUG=1`; RAM `dtlog` of boot, screen switches, keys, per-second sweep results. Flash free 5458, RAM free only 328 bytes — diagnostics only. |
 | V5 real-time trace | `4_实时追踪调试版_93304.bin` (93304) | Added short markers `T1 sw±`, `SW<n> w0/a0/w1/a1`, `UI an±`, `R± v<n>`; streamed via CH340 UART to a PC, enabled with `dtlog on`. |
-| **V6 final optimized** | **`5_优化版_89300.bin` (89300)** | Profiling found Check/Chart full redraw hot spots. Incremental curve + static-label cache + 160 ms refresh. 50/50 screenshot fingerprints identical, all live-vs-full assertions pass. Successfully flashed via USB DFU. **Recommended daily build.** |
+| **V6 optimized** | **`5_优化版_89300.bin` (89300)** | Profiling found Check/Chart full redraw hot spots. Incremental curve + static-label cache + 160 ms refresh. 50/50 screenshot fingerprints identical, all live-vs-full assertions pass. Successfully flashed via USB DFU. |
+| **V7 current** | **`7_主题版_点阵补全_90060.bin` (90060)** | Adds the Dark / Light theme and persistence. First theme build 89992 showed a blank “主题” label because the glyph table had not been regenerated; it is obsolete. Local Noto rasterisation added the two 16×16 glyphs 主/题 (58→60 glyphs, +68 bytes); final build 90060. 57/57 simulator fingerprints pass; flashed via USB DFU. **Recommended daily build.** |
 
-Only the final V6 binary is included in this repository/bundle. V1–V5 were local recovery/debug artifacts; V2 must never be flashed.
+Only the final V7 binary is included in this V7 package. V1–V6 were local recovery/debug/development artifacts; V2 must never be flashed; the 89992 theme build with missing glyphs is obsolete.
 
 ### Problems and how they were handled
 
@@ -51,6 +54,7 @@ Only the final V6 binary is included in this repository/bundle. V1–V5 were loc
 - **An overflow found during optimization**: first we stored the absolute curve y in `uint8_t`. Check bottom is y=266, SWR chart bottom y=268; >255 wrapped to 10/12 and produced bright vertical lines across the screen. Store the offset from `gy` instead (gh≤169). The `l_cv_y[]` comment documents this invariant.
 - **Neighbouring columns in incremental curves**: column i's segment joins y[i-1]→y[i]. When y[i] changes both column i **and** column i+1 must be redrawn. When the marker moves both its old and new columns must be redrawn. Missing one leaves old vertical fragments.
 - **`SWR` label regression**: on first full redraw of the SWR chart there may still be no valid sweep (header/value area not drawn); the next live frame is the first with data. If the static `SWR` label had been drawn only with `!l_live`, it would never appear. We kept that one label on every frame; the `live_check` live-vs-full pixel comparison caught and verified the fix.
+- **Theme label was blank in the first V7 build**: the Settings row showed only `Dark`/`Light` with no left-hand Chinese label. `dtl_cjk.c` is generated from the CJK characters found in `dtl_ui.c`; adding the new “主题” string did not update it until `python tools/cjkfont.py --font NotoSansCJK-Regular.ttc` was rerun. This produced exactly two new glyphs 主/题 and no changes to the previous 58. Only the generated bitmap arrays are in firmware; no TTF/TTC or vector font is shipped.
 
 ## 3. Simulator profiling and final performance
 
@@ -64,17 +68,17 @@ Host x86 timing is only for relative comparison, not absolute F072 time. Call/pi
 | normal menu loop (no rendering) | ~0.0003 ms | ~0.0003 ms (unchanged) |
 | dominant redraw cost | 405/607 `l_fill` calls came from `l_curve` | incremental curve + static-label cache + 160 ms limit |
 
-Result: **50/50 screenshot fingerprints identical, all assertions pass (including live vs full pixel-equality)**, symbol contract 0 problems. **Flash 89298 / 98304 (9006 free); RAM 15152 / 16384 (1232 free).** `build/H.bin` is 89300 bytes.
+Result: **57/57 screenshot fingerprints identical (50 Dark + 7 theme/Light regression), all assertions pass (including live vs full pixel-equality)**, symbol contract 0 problems. **Flash 90058 / 98304 (8246 free); RAM 15168 / 16384 (1216 free).** `build/H.bin` is 90060 bytes. Theme test assertions cover default Dark, toggling → Light and saving, the Light palette values, screenshots of both themes and toggling back to Dark.
 
 ## 4. Build
 
 Requires ARM GCC (this machine used xPack GNU Arm Embedded GCC 13.2.1), make, and sh (BusyBox or Linux/Git Bash). Keep the toolchain path ASCII-only:
 
 ```bash
-# Normal Chinese Smith firmware with watchdog and final optimizations
-make TARGET=F072 SMITH=1 -j8                # build/H.bin -> 89300 bytes
+# Normal Chinese Smith firmware with watchdog, Dark/Light theme and final optimizations
+make TARGET=F072 SMITH=1 -j8                # build/H.bin -> 90060 bytes
 
-# Basic debug (dtlog, 92848 bytes)
+# Basic debug (dtlog, current theme build 93240 bytes; old V4 debug was 92848)
 make TARGET=F072 SMITH=1 DT_DEBUG=1 BUILDDIR=build_dbg -j8
 
 # Fine-grained real-time trace (93304 bytes)
@@ -97,14 +101,15 @@ Windows builds here used an ASCII temporary toolchain copy, BusyBox `sh` and nat
 | `3_调试版_92848.bin` | 92848 | `5c7ca4125a5e524e42b70f7005ce2b1968a9e9f27686f55460f6259a94d7fbe2` |
 | `4_实时追踪调试版_93304.bin` | 93304 | `296ca2530747b3b901072b81eccc294e456e034fce893f65191eb26bca3a039d` |
 | `5_优化版_89300.bin` | 89300 | `73a027261c22b358b44d1926fa84f985beed03d94cc043ce5c320d2eb0e93617` |
+| `7_主题版_点阵补全_90060.bin` | 90060 | `c41043f3744f66da0b6615355622f38d20a549861bbb474cb0d95e82ef1c9351` |
 
-Older builds V1–V5 are not included in this repository; their hashes are recorded for provenance. For the files that are present, `SHA256SUMS.txt` is authoritative.
+Older builds V1–V6 are not included in this V7 package; their hashes are recorded for provenance. For the files that are present, `SHA256SUMS.txt` is authoritative.
 
 ## 6. Serial log / trace and flashing
 
 - Set `Settings → PC connection = serial port`, send Enter and expect `ch>`, then `dtlog on` (stream), `dtlog off`, `dtlog clear`, `dtlog` (read RAM).
 - Trace markers: `T1 sw±`, `SW<point> w0/a0/w1/a1`, `T1 ui±`, `T1 draw±`, `UI plot`, `UI an±`, `R± v<n>`. The last marker received is where the unit stalled.
-- USB DFU (recommended): `dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D 5_优化版_89300.bin` (or the ASCII-named file in the bundle).
+- USB DFU (recommended): `dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-0.16-cn-theme-90060.bin` (ASCII-named file in the bundle).
 - UART bootloader: 115200-even on the CH340 COM port; four wires to P3; script with 2 KB pages and 64-byte chunks, then `GO 0x08000000`.
 - Recovery: flash the original 128 KB backup from DFU, or short P1 at power-on and use the CH340 UART bootloader.
 
